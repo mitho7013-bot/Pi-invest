@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PI INVEST</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#071426;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px;background:#0d2038;
+ border-bottom:1px solid #c49b43;
+ display:flex;justify-content:space-between;
+ align-items:center;
+}
+.logo{font-size:25px;font-weight:bold;color:#e8bd5c}
+.demo{font-size:11px;color:#e8bd5c}
+main{padding:20px;max-width:650px;margin:auto}
+.card{
+ background:linear-gradient(135deg,#142e4c,#0c1c31);
+ border:1px solid #344c65;border-radius:16px;
+ padding:22px;margin-bottom:18px;
+}
+.label{color:#aabbd0;font-size:14px}
+.balance{font-size:38px;color:#edc66d;margin:12px 0}
+button{
+ width:100%;padding:15px;border:0;border-radius:10px;
+ background:#d8ad52;color:#071426;
+ font-size:16px;font-weight:bold;margin-top:12px;
+}
+button:disabled{opacity:.5}
+h3{color:#edc66d}
+input{
+ width:100%;padding:14px;border-radius:9px;
+ border:1px solid #40536c;background:#09192c;
+ color:white;margin-top:10px;
+}
+.history{font-size:14px;color:#c5d2df}
+.item{padding:12px 0;border-bottom:1px solid #34465b}
+footer{text-align:center;color:#8ea1b8;font-size:12px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">PI INVEST</div>
+ <div class="demo">DEMO VERSION</div>
+</header>
+
+<main>
+ <div class="card">
+  <div class="label">Your Demo Wallet Balance</div>
+  <div class="balance" id="balance">$0.00</div>
+  <div class="label">Simulated USD balance only</div>
+ </div>
+
+ <div class="card">
+  <h3>Daily Demo Claim</h3>
+  <p class="label">Claim your simulated daily reward.</p>
+  <button id="claim" onclick="claim()">Claim Demo $1.00</button>
+  <p class="label" id="status">You can make one demo claim per day.</p>
+ </div>
+
+ <div class="card">
+  <h3>Demo Deposit</h3>
+  <p class="label">Add simulated funds to test the wallet.</p>
+  <input type="number" id="deposit" placeholder="Enter demo amount ($)" min="1">
+  <button onclick="addFunds()">Add Demo Funds</button>
+ </div>
+
+ <div class="card">
+  <h3>Demo Withdraw</h3>
+  <p class="label">Test a simulated withdrawal request.</p>
+  <input type="number" id="withdraw" placeholder="Enter demo amount ($)" min="1">
+  <button onclick="withdraw()">Submit Demo Request</button>
+  <p class="label" id="withdrawStatus"></p>
+ </div>
+
+ <div class="card">
+  <h3>Transaction History</h3>
+  <div id="history" class="history">No transactions yet.</div>
+ </div>
+</main>
+
+<footer>
+ PI INVEST © 2026<br>
+ DEMO ONLY — No real money or payments.
+</footer>
+
+<script>
+let balance=Number(localStorage.getItem("pi_balance")||0);
+let history=JSON.parse(localStorage.getItem("pi_history")||"[]");
+let lastClaim=localStorage.getItem("pi_claim")||"";
+
+function save(){
+ localStorage.setItem("pi_balance",balance);
+ localStorage.setItem("pi_history",JSON.stringify(history));
+ render();
+}
+function record(name,amount){
+ history.unshift({
+  name,amount, date:new Date().toLocaleString()
+ });
+}
+function render(){
+ document.getElementById("balance").textContent=
+ "$"+balance.toFixed(2);
+ document.getElementById("history").innerHTML=
+ history.length?history.map(x=>
+ `<div class="item">${x.name}: $${x.amount.toFixed(2)}
+ <br><small>${x.date}</small></div>`
+ ).join(""):"No transactions yet.";
+ let today=new Date().toDateString();
+ let done=lastClaim===today;
+ document.getElementById("claim").disabled=done;
+ document.getElementById("status").textContent=
+ done?"Today's demo claim completed.":"One demo claim available today.";
+}
+function claim(){
+ let today=new Date().toDateString();
+ if(lastClaim===today)return;
+ balance+=1;
+ lastClaim=today;
+ localStorage.setItem("pi_claim",lastClaim);
+ record("Daily Demo Claim",1);
+ save();
+}
+function addFunds(){
+ let amount=Number(document.getElementById("deposit").value);
+ if(!Number.isFinite(amount)||amount<=0)return alert("Enter a valid amount.");
+ balance+=amount;
+ record("Demo Deposit",amount);
+ document.getElementById("deposit").value="";
+ save();
+}
+function withdraw(){
+ let amount=Number(document.getElementById("withdraw").value);
+ if(!Number.isFinite(amount)||amount<=0||amount>balance)
+ return alert("Enter a valid amount within your demo balance.");
+ balance-=amount;
+ record("Demo Withdrawal Request",amount);
+ document.getElementById("withdraw").value="";
+ document.getElementById("withdrawStatus").textContent=
+ "Demo request recorded. No real payment was made.";
+ save();
+}
+render();
+</script>
+</body>
+</html>
